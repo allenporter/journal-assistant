@@ -67,7 +67,7 @@ def get_calendar(directory: Path) -> Calendar:
             Journal(
                 summary=title,
                 dtstart=date,
-                description=content,
+                description=[content],
             )
         )
     calendar = Calendar()

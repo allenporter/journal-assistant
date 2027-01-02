@@ -18,7 +18,8 @@ class JournalTool:
 
         for entry in self.calendar.journal:
             if entry.dtstart == target_date:
-                return f"Entry for {date}:\n{entry.description}"
+                description = "\n".join(entry.description)
+                return f"Entry for {date}:\n{description}"
 
         return f"No entry found for {date}."
 
@@ -32,9 +33,10 @@ class JournalTool:
                 continue
 
             matches = []
-            for line in entry.description.splitlines():
-                if query in line.lower():
-                    matches.append(line.strip())
+            for desc in entry.description:
+                for line in desc.splitlines():
+                    if query in line.lower():
+                        matches.append(line.strip())
 
             if matches:
                 results.append(f"Date: {entry.dtstart}")

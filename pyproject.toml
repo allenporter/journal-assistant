@@ -16,7 +16,7 @@ dependencies = [
     "google-adk>=1.21.0",
     "mashumaro>=3.17",
     "PyYAML>=6.0.3",
-    "ical>=12.1.2",
+    "ical>=16.0.0",
 ]
 
 [project.urls]

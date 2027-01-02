@@ -11,7 +11,7 @@ def test_read_entry() -> None:
     entry = Journal(
         summary="Test Entry",
         dtstart=datetime.date(2024, 1, 1),
-        description="This is a test entry.\n- [ ] Task 1",
+        description=["This is a test entry.\n- [ ] Task 1"],
     )
     calendar = Calendar()
     calendar.journal = [entry]
@@ -41,10 +41,10 @@ def test_search_entries() -> None:
     entry1 = Journal(
         summary="Entry 1",
         dtstart=datetime.date(2024, 1, 1),
-        description="Meeting with Bob",
+        description=["Meeting with Bob"],
     )
     entry2 = Journal(
-        summary="Entry 2", dtstart=datetime.date(2024, 1, 2), description="Buy milk"
+        summary="Entry 2", dtstart=datetime.date(2024, 1, 2), description=["Buy milk"]
     )
     calendar = Calendar()
     calendar.journal = [entry1, entry2]
@@ -68,7 +68,7 @@ def test_context_based_tool_calls() -> None:
     entry = Journal(
         summary="Context Entry",
         dtstart=datetime.date(2024, 1, 1),
-        description="Context test",
+        description=["Context test"],
     )
     calendar = Calendar()
     calendar.journal = [entry]
@@ -86,3 +86,31 @@ def test_context_based_tool_calls() -> None:
         search_result = search_entries("Context")
         assert "Date: 2024-01-01" in search_result
         assert "Context test" in search_result
+
+
+def test_multiple_descriptions() -> None:
+    """Test reading and searching entries with multiple description blocks."""
+    entry = Journal(
+        summary="Multi Entry",
+        dtstart=datetime.date(2024, 1, 3),
+        description=["First paragraph", "Second paragraph with Bob"],
+    )
+    empty_entry = Journal(
+        summary="Empty Entry",
+        dtstart=datetime.date(2024, 1, 4),
+    )
+    calendar = Calendar()
+    calendar.journal = [entry, empty_entry]
+    tool = JournalTool(calendar)
+
+    read_result = tool.read_entry("2024-01-03")
+    assert (
+        read_result
+        == "Entry for 2024-01-03:\nFirst paragraph\nSecond paragraph with Bob"
+    )
+
+    assert tool.read_entry("2024-01-04") == "Entry for 2024-01-04:\n"
+
+    search_result = tool.search_entries("Bob")
+    assert "Date: 2024-01-03" in search_result
+    assert "Second paragraph with Bob" in search_result
